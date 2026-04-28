@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexChat — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060a10;
+      --surface: rgba(255,255,255,0.03);
+      --surface-hover: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.08);
+      --border-focus: rgba(99,210,255,0.5);
+      --accent: #63d2ff;
+      --accent-glow: rgba(99,210,255,0.15);
+      --accent-2: #ff63b2;
+      --text: #e8edf5;
+      --text-muted: rgba(232,237,245,0.45);
+      --error: #ff6b6b;
+      --success: #63ffb2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Ambient blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.12;
+      pointer-events: none;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, #63d2ff, transparent 70%);
+      top: -200px; left: -200px;
+      animation-duration: 15s;
+    }
+    .blob-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #ff63b2, transparent 70%);
+      bottom: -150px; right: -150px;
+      animation-duration: 18s;
+      animation-direction: alternate-reverse;
+    }
+    .blob-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, #b263ff, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation-duration: 10s;
+    }
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(40px, 30px) scale(1.1); }
+    }
+
+    /* Grid overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(99,210,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,210,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .logo-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px; height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      margin-bottom: 12px;
+      font-size: 24px;
+    }
+    .logo h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -0.5px;
+    }
+    .logo p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      backdrop-filter: blur(20px);
+      box-shadow:
+        0 0 0 1px rgba(99,210,255,0.03),
+        0 20px 60px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    /* Tab switcher */
+    .tabs {
+      display: flex;
+      background: rgba(0,0,0,0.3);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 28px;
+      gap: 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #060a10;
+    }
+
+    /* Form panels */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .field {
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .field input {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .field input::placeholder {
+      color: rgba(232,237,245,0.2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), #3bb8e8);
+      border: none;
+      border-radius: 10px;
+      color: #060a10;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(255,255,255,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover::after { opacity: 1; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(99,210,255,0.25); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .message {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+    .message.error {
+      background: rgba(255,107,107,0.1);
+      border: 1px solid rgba(255,107,107,0.3);
+      color: var(--error);
+      display: block;
+    }
+    .message.success {
+      background: rgba(99,255,178,0.1);
+      border: 1px solid rgba(99,255,178,0.3);
+      color: var(--success);
+      display: block;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(6,10,16,0.3);
+      border-top-color: #060a10;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Forgot password link */
+    .forgot-link {
+      display: block;
+      text-align: right;
+      margin-top: -8px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: none;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+    .forgot-link:hover { opacity: 1; }
+
+    /* Back link */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--text); }
+
+    /* Step indicator */
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+    .step-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: all 0.3s;
+    }
+    .step-dot.active { background: var(--accent); width: 20px; border-radius: 3px; }
+    .step-dot.done { background: var(--success); }
+
+    .step-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+    .step-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Password strength bar */
+    .strength-bar {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--border);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .strength-fill {
+      height: 100%;
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.3s, background 0.3s;
+    }
+    .strength-label {
+      font-size: 11px;
+      margin-top: 4px;
+      color: var(--text-faint);
+    }
+
+    /* Slide transition */
+    .slide-panel {
+      animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="container">
+    <div class="logo">
+      <div class="logo-icon">💬</div>
+      <h1>NexChat</h1>
+      <p>Real-time conversations, elevated</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- Login Panel -->
+      <div class="panel active" id="panel-login">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter') login()" />
+        </div>
+        <span class="forgot-link" onclick="showForgot()">Forgot password?</span>
+        <button class="btn-primary" id="login-btn" onclick="login()">Sign In</button>
+        <div class="message" id="login-msg"></div>
+      </div>
+
+      <!-- Register Panel -->
+      <div class="panel" id="panel-register">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="reg-username" placeholder="Choose a username" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="••••••••" oninput="checkStrength(this.value)" />
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+          <div class="strength-label" id="strength-label"></div>
+        </div>
+        <div class="field">
+          <label>Security Question</label>
+          <select id="reg-question" style="width:100%;padding:12px 16px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;cursor:pointer;">
+            <option value="" disabled selected style="color:var(--text-muted)">Choose a question…</option>
+            <option value="pet">What was the name of your first pet?</option>
+            <option value="school">What primary school did you attend?</option>
+            <option value="city">In what city were you born?</option>
+            <option value="mother">What is your mother's maiden name?</option>
+            <option value="car">What was your first car?</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Your Answer</label>
+          <input type="text" id="reg-answer" placeholder="Answer (case-insensitive)" onkeydown="if(event.key==='Enter') register()" />
+        </div>
+        <button class="btn-primary" id="reg-btn" onclick="register()">Create Account</button>
+        <div class="message" id="reg-msg"></div>
+      </div>
+
+      <!-- Forgot Password Panel -->
+      <div class="panel" id="panel-forgot">
+        <!-- Step 1: Enter email -->
+        <div id="fp-step1" class="slide-panel">
+          <span class="back-link" onclick="showLogin()">← Back to Sign In</span>
+          <div class="steps">
+            <div class="step-dot active" id="dot1"></div>
+            <div class="step-dot" id="dot2"></div>
+            <div class="step-dot" id="dot3"></div>
+          </div>
+          <div class="step-title">Reset Password</div>
+          <div class="step-desc">Enter your email to find your account</div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="fp-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter') fpStep1()" />
+          </div>
+          <button class="btn-primary" id="fp-btn1" onclick="fpStep1()">Continue</button>
+          <div class="message" id="fp-msg1"></div>
+        </div>
+
+        <!-- Step 2: Answer security question -->
+        <div id="fp-step2" style="display:none" class="slide-panel">
+          <span class="back-link" onclick="fpGoBack(1)">← Back</span>
+          <div class="steps">
+            <div class="step-dot done" id="dot1b"></div>
+            <div class="step-dot active" id="dot2b"></div>
+            <div class="step-dot" id="dot3b"></div>
+          </div>
+          <div class="step-title">Security Check</div>
+          <div class="step-desc" id="fp-question-label">Answer your security question</div>
+          <div class="field">
+            <label>Your Answer</label>
+            <input type="text" id="fp-answer" placeholder="Your answer" onkeydown="if(event.key==='Enter') fpStep2()" />
+          </div>
+          <button class="btn-primary" id="fp-btn2" onclick="fpStep2()">Verify</button>
+          <div class="message" id="fp-msg2"></div>
+        </div>
+
+        <!-- Step 3: Set new password -->
+        <div id="fp-step3" style="display:none" class="slide-panel">
+          <div class="steps">
+            <div class="step-dot done"></div>
+            <div class="step-dot done"></div>
+            <div class="step-dot active"></div>
+          </div>
+          <div class="step-title">New Password</div>
+          <div class="step-desc">Choose a strong new password</div>
+          <div class="field">
+            <label>New Password</label>
+            <input type="password" id="fp-newpass" placeholder="••••••••" oninput="checkStrength(this.value, 'fp')" />
+            <div class="strength-bar"><div class="strength-fill" id="fp-strength-fill"></div></div>
+            <div class="strength-label" id="fp-strength-label"></div>
+          </div>
+          <div class="field">
+            <label>Confirm Password</label>
+            <input type="password" id="fp-confirm" placeholder="••••••••" onkeydown="if(event.key==='Enter') fpStep3()" />
+          </div>
+          <button class="btn-primary" id="fp-btn3" onclick="fpStep3()">Reset Password</button>
+          <div class="message" id="fp-msg3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:3000";
+    let fpToken = null; // reset token from server after verification
+
+    // ─── Tab switching ───
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b,i) => {
+        b.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register'));
+      });
+      document.getElementById('panel-login').classList.toggle('active', tab==='login');
+      document.getElementById('panel-register').classList.toggle('active', tab==='register');
+      document.getElementById('panel-forgot').classList.remove('active');
+    }
+
+    function showForgot() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-login').classList.remove('active');
+      document.getElementById('panel-register').classList.remove('active');
+      document.getElementById('panel-forgot').classList.add('active');
+      showFpStep(1);
+    }
+
+    function showLogin() {
+      switchTab('login');
+    }
+
+    function fpGoBack(step) {
+      showFpStep(step);
+    }
+
+    function showFpStep(n) {
+      document.getElementById('fp-step1').style.display = n===1 ? '' : 'none';
+      document.getElementById('fp-step2').style.display = n===2 ? '' : 'none';
+      document.getElementById('fp-step3').style.display = n===3 ? '' : 'none';
+      // animate the newly visible one
+      const el = document.getElementById('fp-step'+n);
+      el.classList.remove('slide-panel');
+      void el.offsetWidth;
+      el.classList.add('slide-panel');
+    }
+
+    // ─── Helpers ───
+    function showMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'message ' + type;
+    }
+    function clearMsg(id) {
+      const el = document.getElementById(id);
+      el.textContent = '';
+      el.className = 'message';
+    }
+
+    function setLoading(btnId, loading, text) {
+      const btn = document.getElementById(btnId);
+      btn.disabled = loading;
+      btn.innerHTML = loading ? `<span class="spinner"></span>${text}` : text;
+    }
+
+    // ─── Password strength ───
+    function checkStrength(val, prefix='') {
+      const fillId = prefix ? 'fp-strength-fill' : 'strength-fill';
+      const labelId = prefix ? 'fp-strength-label' : 'strength-label';
+      const fill = document.getElementById(fillId);
+      const label = document.getElementById(labelId);
+      if (!fill) return;
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const colors = ['#ff4444','#ff8800','#f0c020','#63ffb2'];
+      const labels = ['Weak','Fair','Good','Strong'];
+      const widths = ['25%','50%','75%','100%'];
+      fill.style.width = val ? widths[score-1] || '10%' : '0%';
+      fill.style.background = val ? colors[score-1] || '#ff4444' : '';
+      label.textContent = val ? labels[score-1] || 'Too short' : '';
+    }
+
+    // ─── Login ───
+    async function login() {
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      if (!email || !password) return showMsg('login-msg', 'Please fill all fields', 'error');
+
+      setLoading('login-btn', true, 'Signing in…');
+      try {
+        const res = await fetch(API + '/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        if (!res.ok) {
+          showMsg('login-msg', await res.text(), 'error');
+        } else {
+          const user = await res.json();
+          localStorage.setItem('user', JSON.stringify(user));
+          window.location.href = 'chat.html';
+        }
+      } catch (e) {
+        showMsg('login-msg', 'Server unreachable. Is the backend running?', 'error');
+      }
+      setLoading('login-btn', false, 'Sign In');
+    }
+
+    // ─── Register ───
+    async function register() {
+      const username = document.getElementById('reg-username').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const question = document.getElementById('reg-question').value;
+      const answer = document.getElementById('reg-answer').value.trim();
+      if (!username || !email || !password || !question || !answer)
+        return showMsg('reg-msg', 'Please fill all fields including the security question', 'error');
+      if (password.length < 6)
+        return showMsg('reg-msg', 'Password must be at least 6 characters', 'error');
+
+      setLoading('reg-btn', true, 'Creating account…');
+      try {
+        const res = await fetch(API + '/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password, security_question: question, security_answer: answer })
+        });
+        const txt = await res.text();
+        if (res.ok) {
+          showMsg('reg-msg', '✓ Account created! You can now sign in.', 'success');
+          setTimeout(() => switchTab('login'), 1500);
+        } else {
+          showMsg('reg-msg', txt, 'error');
+        }
+      } catch (e) {
+        showMsg('reg-msg', 'Server unreachable. Is the backend running?', 'error');
+      }
+      setLoading('reg-btn', false, 'Create Account');
+    }
+
+    // ─── Forgot Password: Step 1 — find account by email ───
+    async function fpStep1() {
+      const email = document.getElementById('fp-email').value.trim();
+      if (!email) return showMsg('fp-msg1', 'Please enter your email', 'error');
+
+      setLoading('fp-btn1', true, 'Looking up…');
+      try {
+        const res = await fetch(API + '/forgot-password/lookup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        if (!res.ok) {
+          showMsg('fp-msg1', await res.text(), 'error');
+        } else {
+          const data = await res.json();
+          // Map question key to readable text
+          const qMap = {
+            pet: 'What was the name of your first pet?',
+            school: 'What primary school did you attend?',
+            city: 'In what city were you born?',
+            mother: "What is your mother's maiden name?",
+            car: 'What was your first car?'
+          };
+          document.getElementById('fp-question-label').textContent =
+            qMap[data.question] || data.question;
+          clearMsg('fp-msg1');
+          showFpStep(2);
+        }
+      } catch (e) {
+        showMsg('fp-msg1', 'Server unreachable. Is the backend running?', 'error');
+      }
+      setLoading('fp-btn1', false, 'Continue');
+    }
+
+    // ─── Forgot Password: Step 2 — verify security answer ───
+    async function fpStep2() {
+      const email = document.getElementById('fp-email').value.trim();
+      const answer = document.getElementById('fp-answer').value.trim();
+      if (!answer) return showMsg('fp-msg2', 'Please enter your answer', 'error');
+
+      setLoading('fp-btn2', true, 'Verifying…');
+      try {
+        const res = await fetch(API + '/forgot-password/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, answer })
+        });
+        if (!res.ok) {
+          showMsg('fp-msg2', await res.text(), 'error');
+        } else {
+          const data = await res.json();
+          fpToken = data.token;
+          clearMsg('fp-msg2');
+          showFpStep(3);
+        }
+      } catch (e) {
+        showMsg('fp-msg2', 'Server unreachable.', 'error');
+      }
+      setLoading('fp-btn2', false, 'Verify');
+    }
+
+    // ─── Forgot Password: Step 3 — set new password ───
+    async function fpStep3() {
+      const newpass = document.getElementById('fp-newpass').value;
+      const confirm = document.getElementById('fp-confirm').value;
+      if (!newpass || !confirm) return showMsg('fp-msg3', 'Please fill both fields', 'error');
+      if (newpass.length < 6) return showMsg('fp-msg3', 'Password must be at least 6 characters', 'error');
+      if (newpass !== confirm) return showMsg('fp-msg3', 'Passwords do not match', 'error');
+
+      setLoading('fp-btn3', true, 'Resetting…');
+      try {
+        const res = await fetch(API + '/forgot-password/reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: fpToken, new_password: newpass })
+        });
+        if (!res.ok) {
+          showMsg('fp-msg3', await res.text(), 'error');
+        } else {
+          showMsg('fp-msg3', '✓ Password reset! Redirecting to sign in…', 'success');
+          setTimeout(() => {
+            fpToken = null;
+            switchTab('login');
+            document.getElementById('fp-email').value = '';
+            document.getElementById('fp-answer').value = '';
+            document.getElementById('fp-newpass').value = '';
+            document.getElementById('fp-confirm').value = '';
+          }, 1800);
+        }
+      } catch (e) {
+        showMsg('fp-msg3', 'Server unreachable.', 'error');
+      }
+      setLoading('fp-btn3', false, 'Reset Password');
+    }
+  </script>
+</body>
+</html>

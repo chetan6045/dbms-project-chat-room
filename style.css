@@ -1,0 +1,116 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+/* Top bar */
+.topbar {
+  height: 50px;
+  background: #020617;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid #1e293b;
+}
+
+/* Layout */
+.layout {
+  display: flex;
+  height: calc(100vh - 50px);
+}
+
+/* Sidebar */
+.sidebar {
+  width: 250px;
+  background: #020617;
+  padding: 12px;
+  border-right: 1px solid #1e293b;
+}
+
+.sidebar h3 {
+  margin-top: 0;
+}
+
+.room {
+  padding: 10px;
+  margin-bottom: 8px;
+  background: #111827;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.room:hover {
+  background: #1f2937;
+}
+
+/* Chat */
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+/* Message bubble */
+.messages p {
+  max-width: 60%;
+  padding: 10px 14px;
+  margin: 8px 0;
+  border-radius: 12px;
+  background: #1e293b;
+}
+
+/* Sender style */
+.messages p b {
+  color: #38bdf8;
+}
+
+/* Time */
+.time {
+  font-size: 10px;
+  margin-left: 6px;
+  opacity: 0.6;
+}
+
+/* Input area */
+.send {
+  display: flex;
+  padding: 10px;
+  border-top: 1px solid #1e293b;
+  background: #020617;
+}
+
+.send input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  margin-right: 8px;
+  background: #111827;
+  color: white;
+}
+
+.send button {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  background: #38bdf8;
+  color: black;
+  cursor: pointer;
+}
+
+.send button:hover {
+  background: #0ea5e9;
+}
